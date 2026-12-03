@@ -65,7 +65,7 @@ def safe_gemini_call(
         if response_format:
 
             interaction = client.interactions.create(
-                model="gemini-3.6-flash",
+                model="gemini-3.5-flash-lite",
                 input=prompt,
                 response_format=response_format
             )
@@ -73,7 +73,7 @@ def safe_gemini_call(
         else:
 
             interaction = client.interactions.create(
-                model="gemini-3.6-flash",
+                model="gemini-3.5-flash-lite",
                 input=prompt
             )
 
@@ -660,7 +660,7 @@ def gemini_test():
 
         response = client.interactions.create(
 
-            model="gemini-3.6-flash",
+            model="gemini-3.5-flash-lite",
 
             input=(
                 "Say hello to our AI Mind Map Generator "
@@ -1422,6 +1422,18 @@ def generate_mindmap(
     request: MindMapRequest
 ):
 
+    if not request.content or not request.content.strip():
+        return {
+            "success": False,
+            "error": "Please enter study material before generating a mind map."
+        }
+
+    if len(request.content) > 100000:
+        return {
+            "success": False,
+            "error": "The study material is too large. Please upload a shorter section or use Study Pack."
+        }
+
     detail_level = (
         request.detail_level
         .lower()
@@ -1786,9 +1798,9 @@ STUDY MATERIAL:
 
             },
 
-            fallback=json.dumps(
-                demo_mindmap
-            )
+            # Do not return the hard-coded Machine Learning demo map when
+            # Gemini fails. That made unrelated topics appear as Machine Learning.
+            fallback=None
 
         )
 
